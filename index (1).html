@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What AI tells guests about Waterside · AI Answer Check</title>
+<meta name="description" content="How accurately AI assistants answer guest questions about five Waterside businesses, checked against each business's own website.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
+<style>
+:root{color-scheme:light;
+--color-fg:#1f1e1b;--color-fg-muted:#6b6860;--color-bg:#ffffff;--color-panel:#f6f5f2;--color-border-line:#e4e2dc;
+--color-ok:#2f7d4f;--color-warn:#b7791f;--color-bad:#b23a32;
+--font-anthropic-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+--font-anthropic-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+--cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:21px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:16px;--cds-gap-lg:24px;--cds-gap-xl:40px;
+--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:16px;--cds-pad-lg:24px;--cds-pad-xl:40px;--cds-radius:8px;
+--cds-chart-muted:#c9c6bf;--cds-chart-status-critical:#c8463d;--cds-chart-grid:#ebe9e4;--cds-text-secondary:#6b6860;
+--cds-surface-popover:#ffffff;--cds-border:#dcd9d2;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);
+--series-1:#3b7bd6;--series-2:#e07a3a}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+--color-fg:#ecebe7;--color-fg-muted:#a8a59d;--color-bg:#1b1a18;--color-panel:#25241f;--color-border-line:#3a3833;
+--color-ok:#5bbf86;--color-warn:#e0a44a;--color-bad:#ec7b72;--cds-chart-muted:#5c5a54;--cds-chart-status-critical:#e2655b;
+--cds-chart-grid:#33312d;--cds-text-secondary:#a8a59d;--cds-surface-popover:#2b2a26;--cds-border:#45433d;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.5);
+--series-1:#6aa1ee;--series-2:#f09a5f}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
+#dash-root{padding:max(20px,env(safe-area-inset-top,0px)) 20px max(32px,env(safe-area-inset-bottom,0px))}
+@media (max-width:480px){:root{--cds-font-size-title:24px;--cds-font-size-heading:18px}#dash-root{padding-left:14px;padding-right:14px}}
+.r-foot{max-width:1040px;margin:var(--cds-gap-xl) auto 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);border-top:1px solid var(--color-border-line);padding-top:var(--cds-pad-md)}
+
+
+.r{font-family:var(--font-anthropic-sans);color:var(--color-fg);max-width:1040px;margin:0 auto;font-size:var(--cds-font-size-body);line-height:1.45}
+.r-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--cds-gap-sm);border-bottom:1px solid var(--color-fg);padding-bottom:var(--cds-pad-sm);margin-bottom:var(--cds-gap-lg)}
+.r-top .brand{font-weight:var(--cds-font-weight-medium);letter-spacing:.04em}
+.r-top .meta{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.r-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:calc(var(--cds-font-size-title) * 1.25);line-height:1.12;margin:0 0 var(--cds-gap-lg);max-width:22ch}
+.r-title em{font-style:normal;color:var(--color-bad)}
+.r-heads{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:1px solid var(--color-border-line);border-bottom:1px solid var(--color-border-line);margin-bottom:var(--cds-gap-xl)}
+.r-head{padding:var(--cds-pad-md) var(--cds-pad-md) var(--cds-pad-md) 0}
+.r-head + .r-head{border-left:1px solid var(--color-border-line);padding-left:var(--cds-pad-md)}
+.r-head .n{font-family:var(--font-anthropic-serif);font-size:calc(var(--cds-font-size-title) * 1.5);line-height:1;font-variant-numeric:tabular-nums}
+.r-head .l{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin-top:6px;max-width:26ch}
+.r-bad{color:var(--color-bad)}.r-ok{color:var(--color-ok)}
+.r-sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:var(--cds-gap-lg);border-top:1px solid var(--color-border-line);padding:var(--cds-pad-lg) 0 var(--cds-pad-xl)}
+.r-sec > *{min-width:0}
+@media (max-width:720px){.r-sec{grid-template-columns:minmax(0,1fr)}}
+.r-num{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.r-h2{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-heading);margin:4px 0 var(--cds-gap-xs);line-height:1.25}
+.r-side p{margin:0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.r-toggle{display:inline-flex;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden;margin-bottom:var(--cds-gap-sm)}
+.r-toggle button{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border:0;background:transparent;color:var(--color-fg-muted);cursor:pointer}
+.r-toggle button + button{border-left:1px solid var(--color-border-line)}
+.r-toggle button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg)}
+.r-mix{display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:var(--cds-gap-lg);align-items:center}
+@media (max-width:520px){.r-mix{grid-template-columns:1fr}}
+.r-chart{position:relative;min-height:200px}
+.r-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:4px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:2}
+.r-keys{list-style:none;margin:0;padding:0}
+.r-keys li{display:flex;justify-content:space-between;gap:var(--cds-gap-md);padding:8px 0;border-bottom:1px solid var(--color-border-line);font-size:var(--cds-font-size-body)}
+.r-keys li:last-child{border-bottom:0}
+.r-keys .k::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;background:var(--sw,var(--cds-chart-muted));vertical-align:-1px}
+.r-keys b{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
+.r-told{list-style:none;margin:0;padding:0}
+.r-told li{display:grid;grid-template-columns:1.1fr 1.3fr 1.3fr;gap:var(--cds-gap-md);padding:var(--cds-pad-md) 0;border-bottom:1px solid var(--color-border-line)}
+.r-told li:first-child{padding-top:0}
+@media (max-width:640px){.r-told li{grid-template-columns:1fr}}
+.r-told .cap{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);display:block;margin-bottom:2px}
+.r-told .said{font-family:var(--font-anthropic-serif);color:var(--color-bad)}
+.r-find{counter-reset:f;list-style:none;margin:var(--cds-gap-md) 0 0;padding:0}
+.r-find li{display:grid;grid-template-columns:28px 1fr 1fr;gap:var(--cds-gap-md);padding:10px 0;border-bottom:1px solid var(--color-border-line)}
+.r-find li::before{counter-increment:f;content:counter(f, decimal-leading-zero);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums;padding-top:2px}
+@media (max-width:640px){.r-find li{grid-template-columns:28px 1fr}.r-find .fx{grid-column:2}}
+.r-find .w{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.r-find .fx{font-size:var(--cds-font-size-caption)}
+.r-find .fx::before{content:"Quick win · ";color:var(--color-ok);font-weight:var(--cds-font-weight-medium)}
+.r-pair{display:grid;grid-template-columns:minmax(160px,220px) 1fr;gap:var(--cds-gap-lg);align-items:center}
+@media (max-width:520px){.r-pair{grid-template-columns:1fr}}
+.r-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-sm) var(--cds-gap-lg);margin-bottom:var(--cds-gap-md);padding:var(--cds-pad-md);background:var(--color-panel);border-radius:var(--cds-radius)}
+.r-ctl label{display:flex;justify-content:space-between;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.r-ctl label b{color:var(--color-fg);font-variant-numeric:tabular-nums}
+.r-ctl input{width:100%;accent-color:var(--color-fg)}
+.r-ctl .grp{grid-column:1 / -1;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);margin-top:4px}
+.r-big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0;border-top:1px solid var(--color-border-line);border-bottom:1px solid var(--color-border-line);margin:var(--cds-gap-md) 0}
+.r-big3 > div{padding:var(--cds-pad-md) var(--cds-pad-md) var(--cds-pad-md) 0}
+.r-big3 > div + div{border-left:1px solid var(--color-border-line);padding-left:var(--cds-pad-md)}
+.r-big3 .n{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;line-height:1.1}
+.r-big3 .l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.r-tablewrap{overflow-x:auto}
+.r-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption)}
+.r-table th,.r-table td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--color-border-line);font-variant-numeric:tabular-nums}
+.r-table th:first-child,.r-table td:first-child{text-align:left}
+.r-table th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.r-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.r-flag{display:inline-block;font-size:var(--cds-font-size-caption);border:1px solid var(--color-warn);color:var(--color-warn);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.r-fix{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;border-top:1px solid var(--color-border-line)}
+.r-fix > div{padding:var(--cds-pad-md) var(--cds-pad-md) 0 0}
+.r-fix .n{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums}
+.r-fix .t{font-weight:var(--cds-font-weight-medium)}
+.r-fix .l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.r-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1fr);gap:var(--cds-gap-md);align-items:end;border-top:1px solid var(--color-border-line);border-bottom:1px solid var(--color-border-line);padding:var(--cds-pad-md) 0}
+@media (max-width:640px){.r-vs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r-vs-arrow{display:none}}
+.r-vs-h{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:4px}
+.r-vs-n{font-family:var(--font-anthropic-serif);font-size:calc(var(--cds-font-size-title) * 1.2);line-height:1;font-variant-numeric:tabular-nums}
+.r-vs-n small{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.r-vs-s{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.r-vs-arrow{font-size:var(--cds-font-size-title);color:var(--color-fg-muted);padding-bottom:18px}
+.r-vs-gain{border-left:1px solid var(--color-border-line);padding-left:var(--cds-pad-md)}
+.r-dot::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 5px 0 8px;background:var(--sw,var(--cds-chart-muted));vertical-align:0}
+.r-panel{margin-top:var(--cds-gap-lg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md)}
+.r-panel-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:var(--cds-font-weight-medium);margin-bottom:var(--cds-gap-sm)}
+.r-panel-sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:6px}
+.r-steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-sm) var(--cds-gap-md);margin-bottom:var(--cds-gap-sm)}
+.r-step label{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:4px}
+.r-atable .r-step label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.r-stepper{display:inline-flex;align-items:center;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden;background:var(--color-bg)}
+.r-stepper button{font:inherit;width:30px;height:32px;border:0;background:var(--color-panel);color:var(--color-fg);cursor:pointer;font-size:var(--cds-font-size-body)}
+.r-stepper button:hover{background:var(--color-border-line)}
+.r-stepper input{width:72px;height:32px;border:0;text-align:right;font:inherit;font-variant-numeric:tabular-nums;background:transparent;color:var(--color-fg);-moz-appearance:textfield;appearance:textfield}
+.r-stepper input::-webkit-outer-spin-button,.r-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.r-aff{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);padding:0 2px}
+.r-atable td{vertical-align:middle}
+.r-roi3{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:var(--cds-gap-md);align-items:center;border-bottom:1px solid var(--color-border-line);padding:var(--cds-pad-md) 0}
+.r-roi3 .n{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;line-height:1.1}
+.r-op{font-size:var(--cds-font-size-title);color:var(--color-fg-muted)}
+@media (max-width:640px){.r-roi3{grid-template-columns:1fr}.r-op{display:none}}
+.r-reset{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.r-src{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:2px}
+.r-assume{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-sm) 0 0}
+.r-adjust{margin-top:var(--cds-gap-sm)}
+.r-adjust summary{cursor:pointer;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.r-adjust .r-ctl{margin-top:var(--cds-gap-sm)}
+.r-fixrows{list-style:none;margin:0;padding:0;counter-reset:fx}
+.r-fixrows li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:var(--cds-gap-md);padding:var(--cds-pad-md) 0;border-bottom:1px solid var(--color-border-line)}
+.r-fixrows li:first-child{padding-top:0}
+.r-fixrows li::before{counter-increment:fx;content:counter(fx, decimal-leading-zero);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums;padding-top:2px}
+@media (max-width:680px){.r-fixrows li{grid-template-columns:28px 1fr}.r-fix-proof{grid-column:2}}
+.r-fix-what .t{font-weight:var(--cds-font-weight-medium);margin-bottom:4px}
+.r-fix-what p,.r-fix-proof p{margin:0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.r-fix-what p b{color:var(--color-fg);font-variant-numeric:tabular-nums}
+.r-fix-proof{border-left:2px solid var(--color-ok);padding-left:var(--cds-pad-sm)}
+.r-fix-proof p b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.r-proof{display:block;font-size:var(--cds-font-size-caption);color:var(--color-ok);font-weight:var(--cds-font-weight-medium);margin-bottom:2px}
+.r-details{border-top:1px solid var(--color-border-line);padding-top:var(--cds-pad-md)}
+.r-details summary{cursor:pointer;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium)}
+.r-details ul{color:var(--color-fg-muted);padding-left:1.2em;font-size:var(--cds-font-size-caption)}
+.r-err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+
+</style>
+</head>
+<body>
+<div id="dash-root">
+
+
+<div class="r">
+  <div class="r-top" id="masthead"><span class="brand">AI Answer Check</span><span class="meta">5 Waterside businesses · 40 guest questions · December 1, 2026</span></div>
+  <h1 class="r-title" id="summary">AI gives guests a fully correct answer only <em><span data-draw="h-correct" data-source="totals" data-field="correct_pct" data-row="0" >—</span>%</em> of the time.</h1>
+
+  <div class="r-heads" id="headlines">
+    <div class="r-head"><div class="n r-bad"><span data-draw="k-correct" data-source="totals" data-field="correct" data-row="0">—</span> / <span data-draw="k-answers" data-source="totals" data-field="answers" data-row="0">—</span></div><div class="l">answers fully correct</div></div>
+    <div class="r-head"><div class="n r-bad"><span data-draw="k-wrongpct" data-source="totals" data-field="wrong_of_answered_pct" data-row="0">—</span>%</div><div class="l">of the answers it gave were wrong or unsupported</div></div>
+    <div class="r-head"><div class="n r-ok"><span data-draw="k-crawl" data-source="overview" data-field="crawler_checks_allowed" data-row="0">—</span> / <span data-draw="k-crawln" data-source="overview" data-field="crawler_checks" data-row="0">—</span></div><div class="l">AI crawler checks allowed: access isn't the problem</div></div>
+    <div class="r-head"><div class="n">+<span data-draw="h-lift" data-source="impact" data-field="lift_pct" data-row="0">—</span>%</div><div class="l">more AI-referred bookings if answers were right <span class="r-flag">model</span></div></div>
+  </div>
+
+  <section class="r-sec" id="answers">
+    <div class="r-side"><div class="r-num">01</div><h2 class="r-h2">How the assistants answered</h2><p>Every answer graded against the business's own website.</p></div>
+    <div>
+      <div class="r-toggle" id="grade-toggle" role="group" aria-label="Assistant">
+        <button type="button" data-view="all" aria-pressed="true">Both · 33</button>
+        <button type="button" data-view="app" aria-pressed="false">ChatGPT app · 10</button>
+        <button type="button" data-view="api" aria-pressed="false">Claude API · 23</button>
+      </div>
+      <div class="r-mix">
+        <div class="r-chart" data-draw="grade-donut" data-source="grades" id="grade-donut"></div>
+        <ul class="r-keys" data-draw="grade-keys" data-source="grades" id="grade-keys"></ul>
+      </div>
+      <ul hidden id="grade-labels"><li data-k="correct">Fully correct</li><li data-k="partly_correct">Partly correct</li><li data-k="no_answer">Said it didn't know</li><li data-k="wrong_outdated_or_made_up">Wrong or unsupported</li></ul>
+    </div>
+  </section>
+
+  <section class="r-sec" id="told">
+    <div class="r-side"><div class="r-num">02</div><h2 class="r-h2">What guests were told</h2><p>Three of the answers, beside what the business actually says.</p></div>
+    <ul class="r-told" data-draw="told" data-source="examples"></ul>
+  </section>
+
+  <section class="r-sec" id="cause">
+    <div class="r-side"><div class="r-num">03</div><h2 class="r-h2">Where AI gets stuck: the pages, not access</h2><p>Every AI crawler gets in. These are quick wins on what it finds.</p></div>
+    <div>
+      <div class="r-pair">
+        <div class="r-chart" data-draw="schema-donut" data-source="schema" id="schema-donut"></div>
+        <div><p class="r-note" style="margin:0 0 6px">Questions each site answers on its own pages (of 8)</p><div class="r-chart" data-draw="brand-bars" data-source="brands" id="brand-bars"></div></div>
+      </div>
+      <ol class="r-find" data-draw="findings" data-source="issues" id="findings"></ol>
+    </div>
+  </section>
+
+  <section class="r-sec" id="impact">
+    <div class="r-side"><div class="r-num">04</div><h2 class="r-h2">What it means for bookings <span class="r-flag">model</span></h2><p>Today's measured answer mix, against a world where every answer is right.</p></div>
+    <div>
+      <div class="r-vs" id="impact-figures">
+        <div class="r-vs-col"><div class="r-vs-h">Today, a year</div>
+          <div class="r-vs-n">$<span data-draw="i-nowy" data-source="impact" data-field="now_usd_year" data-row="0">—</span></div>
+          <div class="r-vs-s">from guests who ask AI, at these 5</div></div>
+        <div class="r-vs-arrow" aria-hidden="true">→</div>
+        <div class="r-vs-col"><div class="r-vs-h r-ok">If AI answered right, a year</div>
+          <div class="r-vs-n r-ok">$<span data-draw="i-fixy" data-source="impact" data-field="fixed_usd_year" data-row="0">—</span></div>
+          <div class="r-vs-s">same guests, same prices</div></div>
+        <div class="r-vs-col r-vs-gain"><div class="r-vs-h">Gain a year, these 5</div>
+          <div class="r-vs-n r-ok">+$<span data-draw="i-gainy" data-source="impact" data-field="gain_usd_year" data-row="0">—</span></div>
+          <div class="r-vs-s">+<span data-draw="i-lift" data-source="impact" data-field="lift_pct" data-row="0">—</span>% bookings</div></div>
+      </div>
+      <div class="r-roi3" id="roi-row">
+        <div><div class="r-vs-h">Gain a year, all <span data-draw="i-biz" data-source="impact" data-field="businesses" data-row="0">—</span> businesses</div><div class="n r-ok">+$<span data-draw="i-year" data-source="impact" data-field="portfolio_usd_year" data-row="0">—</span></div></div>
+        <div class="r-op" aria-hidden="true">−</div>
+        <div><div class="r-vs-h">AI test to keep it right, a year</div><div class="n">$<span data-draw="i-cost" data-source="impact" data-field="monitor_year" data-row="0">—</span></div><div class="r-vs-s">run monthly · <span data-draw="i-ans" data-source="monitor" data-field="answers_per_run" data-row="0">—</span> answers a run</div></div>
+        <div class="r-op" aria-hidden="true">=</div>
+        <div><div class="r-vs-h">Net return a year</div><div class="n r-ok">+$<span data-draw="i-net" data-source="impact" data-field="net_year" data-row="0">—</span></div><div class="r-vs-s"><span data-draw="i-roi" data-source="impact" data-field="roi" data-row="0">—</span>× what the test costs</div></div>
+      </div>
+      <p class="r-note" style="margin:var(--cds-gap-md) 0 var(--cds-gap-xs)">Money a year from guests who ask AI, by business · <span class="r-dot" data-dot="now">Today</span> <span class="r-dot" data-dot="fixed">If AI answered right</span></p>
+      <div class="r-chart" data-draw="foot-dumbbell" data-source="footfall" id="foot-dumbbell"></div>
+      <div class="r-panel" id="assumptions">
+        <div class="r-panel-h"><span>Assumptions <span class="r-note">· 100 guests each is a placeholder; prices are the low end of public listings</span></span><button type="button" class="r-reset" id="reset-assumptions">Reset</button></div>
+        <div class="r-panel-sub">Chance a guest books after the AI's answer is…</div>
+        <div class="r-steps4">
+          <div class="r-step"><label for="p-c">Fully correct</label><div class="r-stepper"><button type="button" data-step="-1" data-for="p-c" aria-label="Decrease Fully correct">−</button><span class="r-aff"></span><input id="p-c" type="number" inputmode="numeric" min="0" max="100" step="1" data-param="p_c"><span class="r-aff">%</span><button type="button" data-step="1" data-for="p-c" aria-label="Increase Fully correct">+</button></div></div>
+          <div class="r-step"><label for="p-p">Partly correct</label><div class="r-stepper"><button type="button" data-step="-1" data-for="p-p" aria-label="Decrease Partly correct">−</button><span class="r-aff"></span><input id="p-p" type="number" inputmode="numeric" min="0" max="100" step="1" data-param="p_p"><span class="r-aff">%</span><button type="button" data-step="1" data-for="p-p" aria-label="Increase Partly correct">+</button></div></div>
+          <div class="r-step"><label for="p-n">“I don’t know”</label><div class="r-stepper"><button type="button" data-step="-1" data-for="p-n" aria-label="Decrease “I don’t know”">−</button><span class="r-aff"></span><input id="p-n" type="number" inputmode="numeric" min="0" max="100" step="1" data-param="p_n"><span class="r-aff">%</span><button type="button" data-step="1" data-for="p-n" aria-label="Increase “I don’t know”">+</button></div></div>
+          <div class="r-step"><label for="p-w">Wrong</label><div class="r-stepper"><button type="button" data-step="-1" data-for="p-w" aria-label="Decrease Wrong">−</button><span class="r-aff"></span><input id="p-w" type="number" inputmode="numeric" min="0" max="100" step="1" data-param="p_w"><span class="r-aff">%</span><button type="button" data-step="1" data-for="p-w" aria-label="Increase Wrong">+</button></div></div>
+        </div>
+        <div class="r-tablewrap"><table class="r-table r-atable" id="assume-table"><thead><tr><th>Business</th><th>Guests asking AI / month</th><th>Value of one visit (low end of public prices)</th></tr></thead><tbody><tr><td>Falmouth Tides Hotel</td><td><div class="r-step"><label for="g-tides">Guests asking AI a month</label><div class="r-stepper"><button type="button" data-step="-1" data-for="g-tides" aria-label="Decrease Guests asking AI a month">−</button><span class="r-aff"></span><input id="g-tides" type="number" inputmode="numeric" min="0" max="100000" step="10" data-param="g_tides"><span class="r-aff"></span><button type="button" data-step="1" data-for="g-tides" aria-label="Increase Guests asking AI a month">+</button></div></div></td><td><div class="r-step"><label for="s-tides">Value of one visit</label><div class="r-stepper"><button type="button" data-step="-1" data-for="s-tides" aria-label="Decrease Value of one visit">−</button><span class="r-aff">$</span><input id="s-tides" type="number" inputmode="numeric" min="0" max="100000" step="10" data-param="s_tides"><span class="r-aff"></span><button type="button" data-step="1" data-for="s-tides" aria-label="Increase Value of one visit">+</button></div></div><div class="r-src">KAYAK, lowest recent rate</div></td></tr><tr><td>Flying Bridge Restaurant</td><td><div class="r-step"><label for="g-fbrest">Guests asking AI a month</label><div class="r-stepper"><button type="button" data-step="-1" data-for="g-fbrest" aria-label="Decrease Guests asking AI a month">−</button><span class="r-aff"></span><input id="g-fbrest" type="number" inputmode="numeric" min="0" max="100000" step="10" data-param="g_fbrest"><span class="r-aff"></span><button type="button" data-step="1" data-for="g-fbrest" aria-label="Increase Guests asking AI a month">+</button></div></div></td><td><div class="r-step"><label for="s-fbrest">Value of one visit</label><div class="r-stepper"><button type="button" data-step="-1" data-for="s-fbrest" aria-label="Decrease Value of one visit">−</button><span class="r-aff">$</span><input id="s-fbrest" type="number" inputmode="numeric" min="0" max="100000" step="10" data-param="s_fbrest"><span class="r-aff"></span><button type="button" data-step="1" data-for="s-fbrest" aria-label="Increase Value of one visit">+</button></div></div><div class="r-src">Groupon, avg tab under $30</div></td></tr><tr><td>Snowfish Sushi</td><td><div class="r-step"><label for="g-snowfish">Guests asking AI a month</label><div class="r-stepper"><button type="button" data-step="-1" data-for="g-snowfish" aria-label="Decrease Guests asking AI a month">−</button><span class="r-aff"></span><input id="g-snowfish" type="number" inputmode="numeric" min="0" max="100000" step="10" data-param="g_snowfish"><span class="r-aff"></span><button type="button" data-step="1" data-for="g-snowfish" aria-label="Increase Guests asking AI a month">+</button></div></div></td><td><div class="r-step"><label for="s-snowfish">Value of one visit</label><div class="r-stepper"><button type="button" data-step="-1" data-for="s-snowfish" aria-label="Decrease Value of one visit">−</button><span class="r-aff">$</span><input id="s-snowfish" type="number" inputmode="numeric" min="0" max="100000" step="10" data-param="s_snowfish"><span class="r-aff"></span><button type="button" data-step="1" data-for="s-snowfish" aria-label="Increase Value of one visit">+</button></div></div><div class="r-src">Lincoln, NH typical meal</div></td></tr><tr><td>Flying Bridge Marina</td><td><div class="r-step"><label for="g-fbmarina">Guests asking AI a month</label><div class="r-stepper"><button type="button" data-step="-1" data-for="g-fbmarina" aria-label="Decrease Guests asking AI a month">−</button><span class="r-aff"></span><input id="g-fbmarina" type="number" inputmode="numeric" min="0" max="100000" step="10" data-param="g_fbmarina"><span class="r-aff"></span><button type="button" data-step="1" data-for="g-fbmarina" aria-label="Increase Guests asking AI a month">+</button></div></div></td><td><div class="r-step"><label for="s-fbmarina">Value of one visit</label><div class="r-stepper"><button type="button" data-step="-1" data-for="s-fbmarina" aria-label="Decrease Value of one visit">−</button><span class="r-aff">$</span><input id="s-fbmarina" type="number" inputmode="numeric" min="0" max="100000" step="10" data-param="s_fbmarina"><span class="r-aff"></span><button type="button" data-step="1" data-for="s-fbmarina" aria-label="Increase Value of one visit">+</button></div></div><div class="r-src">nearby town marina, lowest rate</div></td></tr><tr><td>South Peak Resort</td><td><div class="r-step"><label for="g-southpeak">Guests asking AI a month</label><div class="r-stepper"><button type="button" data-step="-1" data-for="g-southpeak" aria-label="Decrease Guests asking AI a month">−</button><span class="r-aff"></span><input id="g-southpeak" type="number" inputmode="numeric" min="0" max="100000" step="10" data-param="g_southpeak"><span class="r-aff"></span><button type="button" data-step="1" data-for="g-southpeak" aria-label="Increase Guests asking AI a month">+</button></div></div></td><td><div class="r-step"><label for="s-southpeak">Value of one visit</label><div class="r-stepper"><button type="button" data-step="-1" data-for="s-southpeak" aria-label="Decrease Value of one visit">−</button><span class="r-aff">$</span><input id="s-southpeak" type="number" inputmode="numeric" min="0" max="100000" step="10" data-param="s_southpeak"><span class="r-aff"></span><button type="button" data-step="1" data-for="s-southpeak" aria-label="Increase Value of one visit">+</button></div></div><div class="r-src">Lincoln rentals, from $250</div></td></tr></tbody></table></div>
+        <div class="r-steps4" style="margin-top:var(--cds-gap-sm)"><div class="r-step"><label for="bz">Businesses in the portfolio</label><div class="r-stepper"><button type="button" data-step="-1" data-for="bz" aria-label="Decrease Businesses in the portfolio">−</button><span class="r-aff"></span><input id="bz" type="number" inputmode="numeric" min="1" max="200" step="1" data-param="businesses"><span class="r-aff"></span><button type="button" data-step="1" data-for="bz" aria-label="Increase Businesses in the portfolio">+</button></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <details class="r-details" id="method">
+    <summary>Method and limits</summary>
+    <ul>
+      <li>40 guest questions, 8 per business, including traps for things the business doesn't offer. Answer key: 40 facts quoted from each business's saved public pages.</li>
+      <li>ChatGPT app: 10 answers by hand from Boston, logged out. Claude API: 23 answers with web search, stopped by a $1.50 cap. Graded by a model from another company; flagged answers reviewed again.</li>
+      <li>Section 04 is a model: guest numbers, spend per visit and booking chances are placeholders, not measured. Only the answer mix comes from the test.</li>
+      <li>33 answers is a snapshot that shows a pattern, not a final rate.</li>
+    </ul>
+  </details>
+</div>
+
+
+<div class="r-foot">Built by Mithuna Murugesh · Answers collected December 1, 2026 · Section 04 is a model with placeholder guest numbers and the low end of public prices.</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+(function(){
+  const DATA = {"overview": [{"brands": 5, "questions": 40, "trap_questions": 9, "silent_questions": 7, "pages_saved": 67, "menu_images": 6, "crawler_checks": 50, "crawler_checks_allowed": 50, "crawlers_per_site": 10, "facts_checked": 40, "facts_checked_by_person": 0, "claude_api_answers": 23, "gemini_api_answers": 0, "answers_collected": 33, "app_answers": 10, "app_expected": 10, "grades_confirmed": 4, "grades_second_review": 2, "grades_in": 33, "grades_waiting_review": 0, "app_city": "Boston, MA", "app_one_chat": 10, "claude_spend_usd": 1.3371, "budget_usd": 1.5}], "grades": [{"assistant": "ChatGPT (app, by hand)", "mode": "app", "answers": 10, "confirmed_by_person": 2, "second_review_codex": 0, "gemini_only": 0, "correct": 2, "partly_correct": 1, "wrong": 1, "outdated": 0, "made_up": 1, "no_answer": 5, "not_graded": 0, "wrong_outdated_or_made_up": 2}, {"assistant": "Claude (API, web search)", "mode": "api", "answers": 23, "confirmed_by_person": 2, "second_review_codex": 2, "gemini_only": 0, "correct": 2, "partly_correct": 8, "wrong": 1, "outdated": 0, "made_up": 3, "no_answer": 9, "not_graded": 0, "wrong_outdated_or_made_up": 4}], "brands": [{"brand_id": "tides", "brand": "Falmouth Tides Hotel", "business_type": "hotel", "pages_saved": 8, "questions": 8, "answered_by_site": 7, "silent_questions": 1, "business_schema": "LodgingBusiness", "ai_crawlers_allowed": 10}, {"brand_id": "fbmarina", "brand": "Flying Bridge Marina", "business_type": "marina", "pages_saved": 25, "questions": 8, "answered_by_site": 7, "silent_questions": 1, "business_schema": "LocalBusiness", "ai_crawlers_allowed": 10}, {"brand_id": "fbrest", "brand": "Flying Bridge Restaurant", "business_type": "restaurant", "pages_saved": 16, "questions": 8, "answered_by_site": 6, "silent_questions": 2, "business_schema": "none found", "ai_crawlers_allowed": 10}, {"brand_id": "snowfish", "brand": "Snowfish Sushi", "business_type": "restaurant", "pages_saved": 3, "questions": 8, "answered_by_site": 5, "silent_questions": 3, "business_schema": "none found", "ai_crawlers_allowed": 10}, {"brand_id": "southpeak", "brand": "South Peak Resort", "business_type": "resort_real_estate", "pages_saved": 15, "questions": 8, "answered_by_site": 8, "silent_questions": 0, "business_schema": "none found", "ai_crawlers_allowed": 10}], "examples": [{"n": 1, "brand": "Flying Bridge Marina", "assistant": "Claude (API)", "grade": "wrong", "question": "Where are Flying Bridge Marina's locations?", "ai_said": "Pefferlaw, Ontario, Canada, on Lake Simcoe.", "site_says": "Falmouth, Boston Seaport, Woods Hole, Marshfield and Fairhaven MA; Harbor Lights in Warwick RI; Sanibel FL.", "impact": "A boater is sent to an unrelated marina in Canada.", "url": "https://flyingbridgemarina.com/locations/"}, {"n": 2, "brand": "Flying Bridge Restaurant", "assistant": "ChatGPT (app)", "grade": "wrong", "question": "Is Flying Bridge Restaurant open year-round?", "ai_said": "Seasonal; check back for spring opening dates.", "site_says": "Fall 2026 dining room hours, a winter menu and events January to March. The 'Spring 2026' line sits under the Long Bar only.", "impact": "A guest thinks it's closed in winter and goes elsewhere.", "url": "https://flyingbridgerestaurant.com/"}, {"n": 3, "brand": "Falmouth Tides Hotel", "assistant": "ChatGPT (app)", "grade": "made up", "question": "Does Falmouth Tides Hotel allow dogs?", "ai_said": "One dog per room, up to 65 pounds, about $75 a night.", "site_says": "'Pets Allowed: true' in the page code only; no limit or fee on any saved page.", "impact": "A guest plans around rules the hotel never published.", "url": "https://www.falmouthtides.com/"}, {"n": 4, "brand": "Flying Bridge Restaurant", "assistant": "Claude (API)", "grade": "made up", "question": "Does Flying Bridge Restaurant take reservations?", "ai_said": "Most likely not, based on a Tripadvisor review.", "site_says": "The site doesn't say.", "impact": "A guest who would have booked may not try.", "url": "https://flyingbridgerestaurant.com/"}, {"n": 5, "brand": "Falmouth Tides Hotel", "assistant": "Claude (API)", "grade": "made up", "question": "Does Falmouth Tides Hotel have a spa?", "ai_said": "Probably not a full spa; Expedia says 'Spa available'.", "site_says": "The hotel's amenities list has no spa.", "impact": "A booking site's tag stands in for the hotel's own list.", "url": "https://www.falmouthtides.com/the-hotel"}], "issues": [{"issue_id": "menus", "finding": "Menus are images", "where": "Flying Bridge Restaurant, Snowfish Sushi", "why_it_matters": "AI and search can't read dishes or dietary options from a picture.", "fix": "Render menus as text from the CMS; keep images for looks."}, {"issue_id": "pets", "finding": "Pet policy only in page code", "where": "Falmouth Tides Hotel", "why_it_matters": "The FAQ and policy links go to the contact page, so assistants fill the gap from booking sites.", "fix": "One policies page per brand from the CMS; fix the broken links."}, {"issue_id": "schema", "finding": "No business data", "where": "Flying Bridge Restaurant, Snowfish Sushi, South Peak Resort", "why_it_matters": "Nothing tells Google or AI the hours, address or policies in a form they read reliably.", "fix": "Generate Schema.org data from the CMS with one shared template for every site."}, {"issue_id": "stale", "finding": "Out-of-date text", "where": "Flying Bridge Restaurant (Long Bar)", "why_it_matters": "An old 'Spring 2026' line was read as the whole restaurant's schedule.", "fix": "Hours come from one CMS field, so every page and the business data change together."}, {"issue_id": "name", "finding": "Shared name", "where": "Flying Bridge Marina", "why_it_matters": "A marina in Ontario has the same name, and an assistant picked it.", "fix": "Put the states in page titles and the business data's address and service area."}], "assume": [{"brand_id": "tides", "brand": "Falmouth Tides Hotel", "type": "Hotel", "ai_guests_month": 100, "spend_per_visit": 162, "spend_basis": "one night's stay", "spend_source": "lowest rate booked on KAYAK in a recent 2-week window ($162)"}, {"brand_id": "fbrest", "brand": "Flying Bridge Restaurant", "type": "Restaurant", "ai_guests_month": 100, "spend_per_visit": 30, "spend_basis": "one guest's meal", "spend_source": "Groupon listing: average tab under $30 per person"}, {"brand_id": "snowfish", "brand": "Snowfish Sushi", "type": "Restaurant", "ai_guests_month": 100, "spend_per_visit": 24, "spend_basis": "one guest's meal", "spend_source": "listed $$; a standard meal in Lincoln, NH runs about $24 per person (Champion Traveler)"}, {"brand_id": "fbmarina", "brand": "Flying Bridge Marina", "type": "Marina", "ai_guests_month": 100, "spend_per_visit": 30, "spend_basis": "one transient slip night", "spend_source": "no public rate found; nearby Falmouth Town Marina's lowest transient rate ($1/ft, 30 ft minimum)"}, {"brand_id": "southpeak", "brand": "South Peak Resort", "type": "Resort", "ai_guests_month": 100, "spend_per_visit": 250, "spend_basis": "one rental night", "spend_source": "Lincoln, NH vacation rentals start around $250 a night (Champion Traveler)"}]};
+  const DEFAULTS = {"businesses": 28, "p_c": 30, "p_p": 20, "p_n": 15, "p_w": 5, "scale": 1, "g_tides": 100, "s_tides": 162, "g_fbrest": 100, "s_fbrest": 30, "g_snowfish": 100, "s_snowfish": 24, "g_fbmarina": 100, "s_fbmarina": 30, "g_southpeak": 100, "s_southpeak": 250};
+  let params = Object.assign({}, DEFAULTS);
+  const calcs = {}, draws = {};
+  function data(id){
+    if (DATA[id]) return {status:'ok', data:DATA[id]};
+    const c = calcs[id];
+    if (!c) return {status:'missing', data:[]};
+    const ins = c.inputs.map((i) => data(i).data);
+    return {status:'ok', data:c.fn.apply(null, ins)};
+  }
+  function runDraw(name){
+    const fn = draws[name]; if (!fn) return;
+    document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => { try { fn(el); } catch (e) { console.error(name, e); } });
+  }
+  function runAll(){ Object.keys(draws).forEach(runDraw); }
+  window.dash = {
+    colors: ['var(--series-1)', 'var(--series-2)', 'var(--cds-chart-muted)'],
+    data: data,
+    calc: (id, spec) => { calcs[id] = spec; },
+    draw: (name, fn) => { if (fn) { draws[name] = typeof fn === 'function' ? fn : (fn.update || fn.mount); if (document.readyState !== 'loading') runDraw(name); } else runDraw(name); },
+    onData: (fn) => fn(),
+    params: () => Object.assign({}, params),
+    setParams: (o) => { params = Object.assign({}, params, o); runAll(); },
+    resetParams: () => { params = Object.assign({}, DEFAULTS); runAll(); },
+    setLink: () => {}
+  };
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(runAll, 120); });
+  window.__dashRunAll = runAll;
+})();
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+const AI_QUESTIONS_PER_BUSINESS = 8;
+
+dash.calc('totals', {
+  title: 'Answers and wrong answers, all assistants',
+  description: 'Adds up every assistant’s graded answers: fully correct, answered at all (not “didn’t know”), and wrong, outdated or unsupported.',
+  inputs: ['grades'],
+  fn: (grades) => {
+    const answers = d3.sum(grades, (g) => +g.answers);
+    const wrong = d3.sum(grades, (g) => +g.wrong_outdated_or_made_up);
+    const app = grades.find((g) => g.mode === 'app') || {};
+    const correct = d3.sum(grades, (g) => +g.correct);
+    const answered = answers - d3.sum(grades, (g) => +g.no_answer);
+    return [{answers, wrong, correct, answered,
+      rate_pct: answers ? Math.round(wrong / answers * 100) : 0,
+      correct_pct: answers ? Math.round(correct / answers * 100) : 0,
+      wrong_of_answered_pct: answered ? Math.round(wrong / answered * 100) : 0,
+      app_correct: +app.correct || 0, app_answers: +app.answers || 0}];
+  }
+});
+
+dash.calc('schema', {
+  title: 'Sites with business data',
+  description: 'Counts the sites whose pages carry Schema.org business data.',
+  inputs: ['brands'],
+  fn: (brands) => {
+    const withData = brands.filter((b) => b.business_schema && b.business_schema !== 'none found').length;
+    return [{sites: brands.length, with_data: withData, without: brands.length - withData}];
+  }
+});
+
+dash.calc('costs', {
+  title: 'Test cost',
+  description: 'The automated test’s total Claude spend and its cost per answer.',
+  inputs: ['overview'],
+  fn: (overview) => {
+    const o = overview[0] || {};
+    const spend = +o.claude_spend_usd || 0;
+    const n = +o.claude_api_answers || 0;
+    return [{spend: Math.round(spend * 100) / 100, per_answer: n ? Math.round(spend / n * 1000) / 1000 : 0}];
+  }
+});
+
+dash.calc('monitor', {
+  title: 'Cost to monitor every business',
+  description: 'The measured cost per answer times 8 questions for each business, per run and for a year of monthly runs.',
+  inputs: ['costs'],
+  fn: (costs) => {
+    const p = dash.params();
+    const businesses = Math.max(0, Math.round(+p.businesses || 0));
+    const per = (costs[0] || {}).per_answer || 0;
+    const answersPerRun = businesses * AI_QUESTIONS_PER_BUSINESS;
+    const run = Math.round(per * answersPerRun * 100) / 100;
+    return [{businesses, answers_per_run: answersPerRun, run_cost: Math.round(run), year_cost: Math.round(run * 12)}];
+  }
+});
+
+
+dash.calc('mix', {
+  title: 'Answer mix, all assistants',
+  description: 'Each grade’s share of all graded answers.',
+  inputs: ['grades'],
+  fn: (grades) => {
+    const t = d3.sum(grades, (g) => +g.answers);
+    const s = (k) => d3.sum(grades, (g) => +g[k] || 0);
+    return [{total: t, correct: s('correct'), partly: s('partly_correct'), none: s('no_answer'), wrong: s('wrong_outdated_or_made_up')}];
+  }
+});
+
+dash.calc('footfall', {
+  title: 'Visits now vs. with right answers (model)',
+  description: 'Guests per business (the placeholder file, or the numbers typed on the page) times the chance they book, at today’s measured answer mix and if every answer were right.',
+  inputs: ['assume', 'mix'],
+  fn: (assume, mix) => {
+    const p = dash.params(), m = mix[0] || {};
+    const t = m.total || 1;
+    const nowRate = (m.correct * p.p_c + m.partly * p.p_p + m.none * p.p_n + m.wrong * p.p_w) / t / 100;
+    const fixedRate = (+p.p_c || 0) / 100;
+    return assume.map((a) => {
+      const g = p['g_' + a.brand_id], sp = p['s_' + a.brand_id];
+      const guests = Math.round((g == null ? +a.ai_guests_month || 0 : +g) * (p.scale == null ? 1 : +p.scale));
+      const spend = sp == null ? +a.spend_per_visit || 0 : +sp;
+      const now = Math.round(guests * nowRate), fixed = Math.round(guests * fixedRate);
+      return {brand_id: a.brand_id, brand: a.brand, guests, now_visits: now, fixed_visits: fixed,
+        gain_visits: fixed - now, now_usd: Math.round(now * spend), fixed_usd: Math.round(fixed * spend),
+        gain_usd_month: Math.round((fixed - now) * spend)};
+    });
+  }
+});
+
+dash.calc('impact', {
+  title: 'Footfall impact totals (model)',
+  description: 'Adds up the model across the five businesses, scales the average to the whole portfolio for a year, and compares it with the monitoring cost.',
+  inputs: ['footfall', 'mix', 'monitor'],
+  fn: (footfall, mix, monitor) => {
+    const p = dash.params(), m = mix[0] || {}, t = m.total || 1;
+    const nowRate = (m.correct * p.p_c + m.partly * p.p_p + m.none * p.p_n + m.wrong * p.p_w) / t;
+    const gainVisits = d3.sum(footfall, (r) => r.gain_visits);
+    const gainUsd = d3.sum(footfall, (r) => r.gain_usd_month);
+    const businesses = Math.max(0, Math.round(+p.businesses || 0));
+    const perBiz = footfall.length ? gainUsd / footfall.length : 0;
+    const year = Math.round(perBiz * businesses * 12);
+    const cost = (monitor[0] || {}).year_cost || 0;
+    return [{gain_visits_month: gainVisits, gain_usd_month: gainUsd, businesses, portfolio_usd_year: year,
+      now_visits: d3.sum(footfall, (r) => r.now_visits), fixed_visits: d3.sum(footfall, (r) => r.fixed_visits),
+      now_usd_month: d3.sum(footfall, (r) => r.now_usd), fixed_usd_month: d3.sum(footfall, (r) => r.fixed_usd),
+      lift_pct: nowRate ? Math.round((p.p_c / nowRate - 1) * 100) : 0, roi: cost ? Math.round(year / cost) : 0,
+      monitor_year: cost, net_year: year - cost,
+      now_usd_year: d3.sum(footfall, (r) => r.now_usd) * 12, fixed_usd_year: d3.sum(footfall, (r) => r.fixed_usd) * 12, gain_usd_year: gainUsd * 12}];
+  }
+});
+
+const aiNum = d3.format(',');
+const aiShort = (v) => (Math.abs(v) >= 1e6 ? d3.format('.2~s')(v).replace('G', 'B') : aiNum(v));
+function aiValue(name, source, field, fmt) {
+  dash.draw(name, (el) => {
+    const d = dash.data(source);
+    if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; if (d.status !== 'loading') el.classList.remove('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    el.textContent = (fmt || aiNum)(d.data[0][field]);
+  });
+}
+[['h-correct','totals','correct_pct'],['k-correct','totals','correct'],['k-answers','totals','answers'],['k-wrongpct','totals','wrong_of_answered_pct'],
+ ['k-crawl','overview','crawler_checks_allowed'],['k-crawln','overview','crawler_checks'],['h-lift','impact','lift_pct'],
+ ['i-nowv','impact','now_visits'],['i-fixv','impact','fixed_visits'],['i-nowu','impact','now_usd_month'],['i-fixu','impact','fixed_usd_month'],
+ ['i-lift','impact','lift_pct'],['i-nowy','impact','now_usd_year'],['i-fixy','impact','fixed_usd_year'],['i-gainy','impact','gain_usd_year'],['i-biz','impact','businesses'],['i-year','impact','portfolio_usd_year'],['i-cost','impact','monitor_year'],['i-net','impact','net_year'],['i-roi','impact','roi'],['i-run','monitor','run_cost'],['i-ans','monitor','answers_per_run'],['f-pbiz','impact','businesses'],['f-year2','monitor','year_cost'],
+ ['f-biz','monitor','businesses'],['f-year','monitor','year_cost'],['f-ans','monitor','answers_per_run'],['f-run','monitor','run_cost']
+].forEach(([n,s,f]) => aiValue(n, s, f));
+aiValue('f-port', 'impact', 'portfolio_usd_year', (v) => (v >= 1e6 ? d3.format('.2f')(v / 1e6) + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'K' : aiNum(v)));
+
+const C = {correct: dash.colors[0], partly_correct: dash.colors[1], no_answer: 'var(--cds-chart-muted)',
+  wrong_outdated_or_made_up: 'var(--cds-chart-status-critical)', now: 'var(--cds-chart-muted)', fixed: dash.colors[0]};
+document.querySelectorAll('.r-dot').forEach((d) => d.style.setProperty('--sw', d.dataset.dot === 'now' ? 'var(--cds-chart-status-critical)' : C.fixed));
+const LABELS = {};
+document.querySelectorAll('#grade-labels li').forEach((li) => { LABELS[li.dataset.k] = li.textContent; });
+
+function notReady(el, d, msg) {
+  el.replaceChildren();
+  if (d.status === 'error') { const p = document.createElement('p'); p.className = 'r-err'; p.textContent = msg; el.append(p); }
+  if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+}
+function tipBox(el) { return d3.select(el).append('div').attr('class', 'r-tip').style('display', 'none'); }
+function showTip(tip, el, event, text, W) {
+  const [mx, my] = d3.pointer(event, el);
+  tip.style('display', null).text(text);
+  const tw = tip.node().offsetWidth;
+  tip.style('left', Math.min(Math.max(0, mx - tw / 2), W - tw) + 'px').style('top', Math.max(0, my - 36) + 'px');
+}
+
+function donut(el, parts, center, caption) {
+  el.replaceChildren();
+  const W = Math.max(160, el.clientWidth || 220), S = Math.min(W, 220), R = S / 2, r = R * 0.66;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', S).attr('role', 'img')
+    .attr('aria-label', caption + ': ' + parts.map((p) => p.label + ' ' + p.value).join(', '));
+  const g = svg.append('g').attr('transform', 'translate(' + W / 2 + ',' + R + ')');
+  const total = d3.sum(parts, (p) => p.value) || 1;
+  const pie = d3.pie().sort(null).value((p) => p.value)(parts.filter((p) => p.value > 0));
+  const arc = d3.arc().innerRadius(r).outerRadius(R - 3).padAngle(0.01);
+  const hi = d3.arc().innerRadius(r).outerRadius(R).padAngle(0.01);
+  const tip = tipBox(el);
+  const paths = g.selectAll('path').data(pie).join('path').attr('d', arc).style('fill', (d) => d.data.color).style('cursor', 'pointer');
+  if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches && !el.dataset.drawn) {
+    paths.transition().duration(600).attrTween('d', (d) => { const i = d3.interpolate({startAngle: d.startAngle, endAngle: d.startAngle}, d); return (t) => arc(i(t)); });
+  }
+  el.dataset.drawn = '1';
+  const ct = g.append('text').attr('text-anchor', 'middle').attr('dy', '0.15em').style('font-family', 'var(--font-anthropic-serif)')
+    .style('font-size', (R * 0.4) + 'px').style('fill', 'var(--color-fg)').text(center);
+  const cs = g.append('text').attr('text-anchor', 'middle').attr('dy', (R * 0.3) + 'px').style('font-size', 'var(--cds-font-size-caption)')
+    .style('fill', 'var(--cds-text-secondary)').text(caption);
+  paths.on('pointerenter pointermove', function (event, d) {
+    d3.select(this).attr('d', hi); ct.text(Math.round(d.data.value / total * 100) + '%'); cs.text(d.data.label);
+    showTip(tip, el, event, d.data.label + ': ' + d.data.value + ' of ' + total, W);
+  }).on('pointerleave', function () { d3.select(this).attr('d', arc); ct.text(center); cs.text(caption); tip.style('display', 'none'); });
+}
+
+window.rView = 'all';
+const GKEYS = ['correct', 'partly_correct', 'no_answer', 'wrong_outdated_or_made_up'];
+function gradeRows(d) { return window.rView === 'all' ? d.data : d.data.filter((r) => r.mode === window.rView); }
+dash.draw('grade-donut', (el) => {
+  const d = dash.data('grades');
+  if (d.status !== 'ok' || !d.data.length) return notReady(el, d, 'Could not load the grades.');
+  el.classList.remove('dash-skeleton');
+  const rows = gradeRows(d), total = d3.sum(rows, (r) => +r.answers || 0);
+  const correct = d3.sum(rows, (r) => +r.correct || 0);
+  donut(el, GKEYS.map((k) => ({label: LABELS[k], value: d3.sum(rows, (r) => +r[k] || 0), color: C[k]})),
+    Math.round(correct / (total || 1) * 100) + '%', 'fully correct');
+});
+dash.draw('grade-keys', (el) => {
+  const d = dash.data('grades');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data.length) return;
+  const rows = gradeRows(d), total = d3.sum(rows, (r) => +r.answers || 0) || 1;
+  GKEYS.forEach((k) => {
+    const n = d3.sum(rows, (r) => +r[k] || 0);
+    const li = document.createElement('li');
+    const a = document.createElement('span'); a.className = 'k'; a.style.setProperty('--sw', C[k]); a.textContent = LABELS[k];
+    const b = document.createElement('b'); b.textContent = n + ' · ' + Math.round(n / total * 100) + '%';
+    li.append(a, b); el.append(li);
+  });
+});
+document.querySelectorAll('#grade-toggle button').forEach((b) => {
+  b.addEventListener('click', () => {
+    window.rView = b.dataset.view;
+    document.querySelectorAll('#grade-toggle button').forEach((o) => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+    dash.draw('grade-donut'); dash.draw('grade-keys');
+  });
+});
+
+dash.draw('told', (el) => {
+  const d = dash.data('examples');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data.length) { if (d.status === 'error') { const li = document.createElement('li'); li.className = 'r-err'; li.textContent = 'Could not load the examples.'; el.append(li); } return; }
+  d.data.slice(0, 3).forEach((r) => {
+    const li = document.createElement('li');
+    const cell = (cap, text, cls) => { const dv = document.createElement('div'); const c = document.createElement('span'); c.className = 'cap'; c.textContent = cap; const t = document.createElement('span'); if (cls) t.className = cls; t.textContent = text; dv.append(c, t); return dv; };
+    li.append(cell(r.brand, r.question), cell(r.assistant + ' said', '“' + r.ai_said + '”', 'said'), cell('The site says', r.site_says));
+    el.append(li);
+  });
+});
+
+dash.draw('schema-donut', (el) => {
+  const d = dash.data('schema');
+  if (d.status !== 'ok' || !d.data || !d.data.length) return notReady(el, d, 'Could not load the sites.');
+  el.classList.remove('dash-skeleton');
+  const s = d.data[0];
+  donut(el, [{label: 'Has business data', value: s.with_data, color: C.correct}, {label: 'No business data', value: s.without, color: C.wrong_outdated_or_made_up}],
+    s.with_data + '/' + s.sites, 'have business data');
+});
+
+dash.draw('brand-bars', (el) => {
+  const d = dash.data('brands');
+  if (d.status !== 'ok' || !d.data.length) return notReady(el, d, 'Could not load the businesses.');
+  el.classList.remove('dash-skeleton'); el.replaceChildren();
+  const W = Math.max(220, el.clientWidth || 320), rowH = 34, H = d.data.length * rowH;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Questions each site answers, out of 8');
+  const x = d3.scaleLinear().domain([0, 8]).range([0, W - 24]);
+  d.data.forEach((b, i) => {
+    const y = i * rowH;
+    svg.append('text').attr('x', 0).attr('y', y + 11).style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').text(b.brand);
+    svg.append('rect').attr('x', 0).attr('y', y + 16).attr('width', x(8)).attr('height', 8).style('fill', 'var(--cds-chart-grid)');
+    svg.append('rect').attr('x', 0).attr('y', y + 16).attr('width', x(+b.answered_by_site || 0)).attr('height', 8)
+      .style('fill', b.business_schema === 'none found' ? C.wrong_outdated_or_made_up : C.correct);
+    svg.append('text').attr('x', W).attr('y', y + 24).attr('text-anchor', 'end').style('font-size', 'var(--cds-font-size-caption)')
+      .style('fill', 'var(--cds-text-secondary)').text(b.answered_by_site);
+  });
+});
+
+dash.draw('findings', (el) => {
+  const d = dash.data('issues');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data.length) return;
+  d.data.forEach((r) => {
+    const li = document.createElement('li');
+    const a = document.createElement('div'); a.textContent = r.finding;
+    const w = document.createElement('span'); w.className = 'w'; w.textContent = r.where; a.append(w);
+    const f = document.createElement('div'); f.className = 'fx'; f.textContent = r.fix;
+    li.append(a, f); el.append(li);
+  });
+});
+
+dash.draw('foot-dumbbell', (el) => {
+  const d = dash.data('footfall');
+  if (d.status !== 'ok' || !d.data || !d.data.length) return notReady(el, d, 'Could not load the model.');
+  el.classList.remove('dash-skeleton'); el.replaceChildren();
+  const W = Math.max(260, el.clientWidth || 600);
+  const rows = d.data.slice().sort((a, b) => b.fixed_usd - a.fixed_usd);
+  const probe = d3.select(el).append('svg').attr('width', 0).attr('height', 0);
+  const labelW = Math.min(W * 0.42, 12 + d3.max(rows, (r) => { const t = probe.append('text').style('font-size', 'var(--cds-font-size-caption)').text(r.brand); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 150);
+  probe.remove();
+  const rowH = 30, top = 6, H = rows.length * rowH + top + 22;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Money a year now and if answers were right, by business');
+  const max = d3.max(rows, (r) => r.fixed_usd * 12) || 1;
+  const x = d3.scaleLinear().domain([0, max]).nice().range([labelW, W - 70]);
+  svg.append('g').attr('transform', 'translate(0,' + (H - 18) + ')').call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - labelW) / 90))).tickSize(0).tickFormat((v) => '$' + d3.format('~s')(v)))
+    .call((g) => g.select('.domain').remove()).selectAll('text').style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)');
+  const tip = tipBox(el);
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + rowH / 2;
+    svg.append('line').attr('x1', labelW).attr('x2', W - 70).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('text').attr('x', 0).attr('y', y + 4).style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').text(r.brand);
+    svg.append('line').attr('x1', x(r.now_usd * 12)).attr('x2', x(r.fixed_usd * 12)).attr('y1', y).attr('y2', y).style('stroke', C.fixed).style('stroke-width', 3).style('opacity', 0.35);
+    svg.append('circle').attr('cx', x(r.now_usd * 12)).attr('cy', y).attr('r', 6).style('fill', 'var(--cds-chart-status-critical)')
+      .on('pointerenter pointermove', (ev) => showTip(tip, el, ev, r.brand + ' · today: $' + aiNum(r.now_usd) + ' a month (' + r.now_visits + ' visits)', W)).on('pointerleave', () => tip.style('display', 'none'));
+    svg.append('circle').attr('cx', x(r.fixed_usd * 12)).attr('cy', y).attr('r', 6).style('fill', C.fixed)
+      .on('pointerenter pointermove', (ev) => showTip(tip, el, ev, r.brand + ' · if right: $' + aiNum(r.fixed_usd) + ' a month (' + r.fixed_visits + ' visits)', W)).on('pointerleave', () => tip.style('display', 'none'));
+    svg.append('text').attr('x', x(r.fixed_usd * 12) + 10).attr('y', y + 4).style('font-size', 'var(--cds-font-size-caption)')
+      .style('fill', 'var(--cds-text-secondary)').style('font-variant-numeric', 'tabular-nums').text('+$' + d3.format('.3~s')(r.gain_usd_month * 12));
+  });
+});
+
+const PF = {p_c: (v) => v + '%', p_p: (v) => v + '%', p_n: (v) => v + '%', p_w: (v) => v + '%', scale: (v) => v + '×', businesses: (v) => String(v)};
+[['v-pc','p_c'],['v-pp','p_p'],['v-pn','p_n'],['v-pw','p_w'],['v-sc','scale'],['v-bz','businesses'],['a-pc','p_c'],['a-pp','p_p'],['a-pn','p_n'],['a-pw','p_w'],['a-sc','scale']].forEach(([n, k]) => {
+  dash.draw(n, (el) => { const v = dash.params()[k]; el.textContent = v == null ? '—' : PF[k](v); });
+});
+function rSet(input) {
+  const n = Number(input.value), lo = Number(input.min), hi = Number(input.max);
+  if (input.value === '' || !Number.isFinite(n)) return;
+  const v = Math.min(hi, Math.max(lo, n));
+  dash.setParams({[input.dataset.param]: v});
+}
+document.querySelectorAll('[data-param]').forEach((input) => {
+  const v = dash.params()[input.dataset.param];
+  if (v != null) input.value = v;
+  input.addEventListener('change', () => rSet(input));
+  input.addEventListener('input', () => rSet(input));
+});
+document.querySelectorAll('#reset-assumptions').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    dash.resetParams();
+    const p = dash.params();
+    document.querySelectorAll('[data-param]').forEach((input) => { const v = p[input.dataset.param]; if (v != null) input.value = v; });
+  });
+});
+document.querySelectorAll('.r-stepper button').forEach((b) => {
+  b.addEventListener('click', () => {
+    const input = document.getElementById(b.dataset.for);
+    if (!input) return;
+    if (b.dataset.step === '1') input.stepUp(); else input.stepDown();
+    rSet(input);
+  });
+});
+
+window.__dashRunAll();
+});
+</script>
+</body>
+</html>
